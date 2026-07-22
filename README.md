@@ -27,6 +27,23 @@ Confer models conference planning as a coordinated system rather than a collecti
 
 The backend uses FastAPI with separated planning modules, service clients, websocket routing, and shared schemas. The frontend uses Vite, React, Zustand, routing, charting, and Tailwind-based UI composition.
 
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+  Planner["Conference Planner"] --> UI["React Planning Dashboard"]
+  UI --> API["FastAPI Backend"]
+  API --> Orchestrator["Planning Orchestrator"]
+  Orchestrator --> Venue["Venue Module"]
+  Orchestrator --> Speaker["Speaker Module"]
+  Orchestrator --> Sponsor["Sponsor Module"]
+  Orchestrator --> Pricing["Pricing Module"]
+  Orchestrator --> Ops["Operations Module"]
+  Orchestrator --> GTM["GTM Module"]
+  API --> Services["Supabase, ChromaDB, Search, Cache"]
+  Services --> UI
+```
+
 ## Technology Stack
 
 - FastAPI backend with Pydantic models and settings.
