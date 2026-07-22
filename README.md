@@ -30,6 +30,7 @@ The backend uses FastAPI with separated planning modules, service clients, webso
 ## Architecture Diagram
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 55, "rankSpacing": 70, "curve": "basis"}, "themeVariables": {"fontSize": "16px", "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"}}}%%
 flowchart TD
   Planner["Conference Planner"] --> UI["React Planning Dashboard"]
   UI --> API["FastAPI Backend"]
@@ -40,18 +41,18 @@ flowchart TD
   Orchestrator --> Pricing["Pricing Module"]
   Orchestrator --> Ops["Operations Module"]
   Orchestrator --> GTM["GTM Module"]
-  API --> Services["Supabase, ChromaDB, Search, Cache"]
+  API --> Services["Supabase, ChromaDB,<br/>Search, Cache"]
   Services --> UI
 
-  classDef inputs fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:2px;
-  classDef process fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px;
-  classDef data fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:2px;
-  classDef agent fill:#FCE7F3,stroke:#DB2777,color:#831843,stroke-width:2px;
-  classDef output fill:#FEF9C3,stroke:#CA8A04,color:#713F12,stroke-width:2px;
+  classDef inputs fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:2.5px;
+  classDef process fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2.5px;
+  classDef data fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:2.5px;
+  classDef agent fill:#FCE7F3,stroke:#DB2777,color:#831843,stroke-width:2.5px;
+  classDef output fill:#FEF9C3,stroke:#CA8A04,color:#713F12,stroke-width:2.5px;
   class Planner inputs;
   class UI,API,Venue,Speaker,Sponsor,Ops,GTM,Services process;
   class Orchestrator,Pricing agent;
-  linkStyle default stroke:#475569,stroke-width:2px;
+  linkStyle default stroke:#475569,stroke-width:2.5px;
 ```
 
 ## Technology Stack
