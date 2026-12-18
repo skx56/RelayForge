@@ -1,7 +1,5 @@
 # CortexAI
 
-A multi-agent chat platform reconstructed for interview practice from [part one](https://youtu.be/HqXltXGn16E) and [part two](https://youtu.be/dhE8LXKRR_s). The [chapter guide](INTERVIEW.md) connects video timestamps to source files and practice questions.
-
 React, Redux Toolkit and Tailwind power the chat UI. The Express gateway routes requests to authentication, conversation, agent and billing services. LangGraph chooses a specialist for each request. MongoDB stores users, conversations and payments. Redis handles sessions, memory and rate limits.
 
 ## Local demo
@@ -39,4 +37,4 @@ Prompts, uploaded text and images can reach the configured external providers. O
 
 Run `npm run build` and `npm test`. With the local demo services running and no live credentials, run `TEST_API=1 npm test` to include the HTTP workflow and Redis limits. The integration test consumes one demo credit.
 
-The gateway listens on 8000, auth on 8001, chat on 8002, agents on 8003 and billing on 8004. The local configuration is for study and development. Hosted deployment is outside the two linked tutorials.
+The gateway listens on 8000, auth on 8001, chat on 8002, agents on 8003 and billing on 8004.
