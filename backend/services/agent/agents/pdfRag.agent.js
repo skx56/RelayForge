@@ -1,3 +1,4 @@
+import { hosted, embed } from "../config/local.js";
 import { PDFParse } from "pdf-parse";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
@@ -22,14 +23,17 @@ export async function pdfRag(state) {
     chunkOverlap: 200,
   });
   const chunks = await splitter.splitText(text);
-  const embeddings = new GoogleGenerativeAIEmbeddings({
-    model: process.env.EMBEDDING_MODEL || "gemini-embedding-001",
-    apiKey: process.env.GOOGLE_API_KEY,
-  });
+  const embeddings = !hosted
+    ? { embedDocuments: embed, embedQuery: async (q) => (await embed(q))[0] }
+    : new GoogleGenerativeAIEmbeddings({
+        model: process.env.EMBEDDING_MODEL || "gemini-embedding-001",
+        apiKey: process.env.GOOGLE_API_KEY,
+      });
   const vectors = await embeddings.embedDocuments(chunks);
   const db = new QdrantClient({
+    checkCompatibility: false,
     url: process.env.QDRANT_URL || "http://localhost:6333",
-    apiKey: process.env.QDRANT_API_KEY || undefined,
+    apiKey: hosted ? process.env.QDRANT_API_KEY || undefined : undefined,
   });
   const collection = "pdf_" + randomUUID();
   await db.createCollection(collection, {
@@ -44,8 +48,8 @@ export async function pdfRag(state) {
         payload: { text: chunks[id] },
       })),
     });
-    const hits = await db.search(collection, {
-      vector: await embeddings.embedQuery(state.prompt),
+    const { points: hits } = await db.query(collection, {
+      query: await embeddings.embedQuery(state.prompt),
       limit: 5,
       with_payload: true,
     });

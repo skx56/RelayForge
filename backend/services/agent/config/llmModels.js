@@ -1,4 +1,4 @@
-import "dotenv/config";
+import { hosted, localChat } from "./local.js";
 import { ChatGroq } from "@langchain/groq";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 export function llm(vision = false) {
@@ -13,17 +13,28 @@ export function llm(vision = false) {
     temperature: 0.25,
   });
 }
-export async function ask(system, { history = [], prompt }, vision = false) {
-  const result = await llm(vision).invoke([
+export async function ask(
+  system,
+  { history = [], prompt },
+  vision = false,
+  format,
+) {
+  const messages = [
     { role: "system", content: system },
     ...history,
     { role: "user", content: prompt },
-  ]);
+  ];
+  if (!hosted) return localChat(messages, vision, format);
+  const preferGemini = Boolean(
+    process.env.GOOGLE_API_KEY &&
+    (format?.properties?.["index.html"] || system.startsWith("Coding task:")),
+  );
+  const result = await llm(vision || preferGemini).invoke(messages);
   return result.text;
 }
 export function parseJSON(text) {
   return JSON.parse(
-    text
+    (text.match(/\x60\x60\x60json\s*([\s\S]*?)\x60\x60\x60/i)?.[1] || text)
       .trim()
       .replace(/^\x60\x60\x60(?:json)?/i, "")
       .replace(/\x60\x60\x60$/, ""),

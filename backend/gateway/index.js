@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { createProxyMiddleware } from "http-proxy-middleware";
 const app = express();
+const upstreams = [];
 app.use((req, res, next) => {
   if (
     req.method !== "GET" &&
@@ -28,7 +29,19 @@ for (const [name, port] of Object.entries({
 })) {
   const target =
     process.env[name.toUpperCase() + "_URL"] || "http://127.0.0.1:" + port;
+  upstreams.push(target);
   app.use("/" + name, createProxyMiddleware({ target, changeOrigin: true }));
 }
+app.get("/healthz", async (req, res) => {
+  const results = await Promise.all(
+    upstreams.map((url) =>
+      fetch(url + "/healthz", { signal: AbortSignal.timeout(2000) })
+        .then((r) => r.ok)
+        .catch(() => false),
+    ),
+  );
+  const ok = results.every(Boolean);
+  res.status(ok ? 200 : 503).json({ ok });
+});
 app.use(express.static("frontend/dist"));
 app.listen(8000, process.env.BIND_HOST || "127.0.0.1");

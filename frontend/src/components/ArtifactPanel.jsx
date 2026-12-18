@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { X, Code2, Eye } from "lucide-react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { update } from "../redux/store";
 import CodeBlock from "./CodeBlock";
 export default function ArtifactPanel({ files }) {
+  const title = useSelector((s) => s.conversation.selected?.title);
   const dispatch = useDispatch(),
     [preview, setPreview] = useState(false),
     [tab, setTab] = useState("index.html");
@@ -27,7 +28,9 @@ export default function ArtifactPanel({ files }) {
         >
           <X />
         </button>
-        <strong>Artifact</strong>
+        <span style={{ flex: 1 }} title={title}>
+          {title || "Artifact"}
+        </span>
         <button
           className={!preview ? "primary" : ""}
           onClick={() => setPreview(false)}

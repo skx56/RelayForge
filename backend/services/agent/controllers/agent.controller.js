@@ -28,6 +28,8 @@ const graph = buildGraph(
     pdfRag,
   },
   async (state, config) => {
+    if (state.agent === "auto" && !state.attachment)
+      await checkAgentLimit(state.userId, "chatRouter");
     const route = await router(state);
     await checkAgentLimit(state.userId, route.agent);
     await config.configurable.reserveCredits(route.agent);
@@ -84,7 +86,7 @@ export async function runAgent(req, res) {
       ...history,
       { role: "user", content: prompt },
       { role: "assistant", content: message.content },
-    ]);
+    ]).catch(() => console.warn("Could not refresh conversation cache"));
     res.json(data);
   } catch (error) {
     if (refund) await refund();

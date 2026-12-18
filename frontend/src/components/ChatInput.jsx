@@ -1,5 +1,5 @@
 import { selectChat } from "../redux/store";
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
   MessageSquare,
@@ -12,6 +12,7 @@ import {
   Paperclip,
   Send,
   Mic,
+  MicOff,
   X,
 } from "lucide-react";
 import { update, append } from "../redux/store";
@@ -32,24 +33,70 @@ export default function ChatInput({ prompt, setPrompt }) {
   const { selected, agent, busy } = useSelector(selectChat);
   const [file, setFile] = useState(null);
   const dispatch = useDispatch();
+  const recognitionRef = useRef(null);
+  const [listening, setListening] = useState(false);
+  function stopMic() {
+    const mic = recognitionRef.current;
+    recognitionRef.current = null;
+    mic?.abort();
+    setListening(false);
+  }
+  useEffect(
+    () => () => {
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+    },
+    [],
+  );
   function dictate() {
+    if (recognitionRef.current) return stopMic();
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Speech)
       return dispatch(
         update({ error: "Voice input is unavailable in this browser." }),
       );
     const mic = new Speech();
-    mic.onresult = (e) =>
-      setPrompt((p) => p + " " + e.results[0][0].transcript);
-    mic.onerror = () =>
-      dispatch(
-        update({ error: "Could not hear you. Check microphone permissions." }),
+    const initial = prompt.trim();
+    recognitionRef.current = mic;
+    mic.lang = "en-US";
+    mic.continuous = true;
+    mic.interimResults = true;
+    mic.onresult = (event) => {
+      if (recognitionRef.current !== mic) return;
+      const transcript = Array.from(
+        event.results,
+        (result) => result[0].transcript,
+      ).join(" ");
+      setPrompt(
+        [initial, transcript].filter(Boolean).join(" ").slice(0, 12000),
       );
-    mic.start();
+    };
+    mic.onerror = (event) => {
+      if (event.error !== "aborted")
+        dispatch(
+          update({
+            error: "Could not hear you. Check microphone permissions.",
+          }),
+        );
+    };
+    mic.onend = () => {
+      if (recognitionRef.current === mic) {
+        recognitionRef.current = null;
+        setListening(false);
+      }
+    };
+    try {
+      mic.start();
+      setListening(true);
+    } catch {
+      stopMic();
+      dispatch(update({ error: "Unable to start voice input." }));
+    }
   }
   async function send(e) {
     e.preventDefault();
     if (busy || !prompt.trim()) return;
+    stopMic();
     dispatch(update({ busy: true, error: "" }));
     dispatch(append({ role: "user", content: prompt, attachment: file?.name }));
     try {
@@ -102,9 +149,12 @@ export default function ChatInput({ prompt, setPrompt }) {
           disabled={busy}
           value={prompt}
           maxLength={12000}
-          onChange={(e) => setPrompt(e.target.value)}
+          onChange={(e) => {
+            if (listening) stopMic();
+            setPrompt(e.target.value);
+          }}
           placeholder={
-            agent === "image" ? "Describe the image…" : "Ask CortexAI…"
+            agent === "image" ? "Describe the image…" : "Ask RelayForge…"
           }
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing)
@@ -130,8 +180,14 @@ export default function ChatInput({ prompt, setPrompt }) {
               <X />
             </button>
           )}
-          <button type="button" aria-label="Dictate" onClick={dictate}>
-            <Mic />
+          <button
+            type="button"
+            disabled={busy}
+            aria-pressed={listening}
+            aria-label={listening ? "Stop dictation" : "Dictate"}
+            onClick={dictate}
+          >
+            {listening ? <MicOff color="#fb7185" /> : <Mic />}
           </button>
           <button
             className="primary"
@@ -142,7 +198,7 @@ export default function ChatInput({ prompt, setPrompt }) {
           </button>
         </footer>
       </form>
-      <em>CortexAI can make mistakes. Verify important info.</em>
+      <em>RelayForge can make mistakes. Verify important info.</em>
     </>
   );
 }

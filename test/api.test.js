@@ -1,3 +1,4 @@
+import "dotenv/config";
 import test from "node:test";
 import assert from "node:assert/strict";
 test(
@@ -31,7 +32,10 @@ test(
       agent: "auto",
       prompt: "hello",
     });
-    assert.equal((await call("/auth/me")).credits, user.credits - 1);
+    assert.equal(
+      (await call("/auth/me")).credits,
+      user.credits - (process.env.OLLAMA_MODEL ? 0 : 1),
+    );
     assert.equal(result.message.agent, "chat");
     assert.equal(result.conversation.title, "hello");
     assert.equal((await call("/chat/get-messages/" + chat._id)).length, 2);

@@ -12,7 +12,7 @@ export default function MessageList({ suggest }) {
   if (!messages.length && !busy)
     return (
       <div className="welcome">
-        <h1>CortexAI</h1>
+        <h1>RelayForge</h1>
         <h2>How can I help you?</h2>
         <p>
           Ask me anything — code, ideas,

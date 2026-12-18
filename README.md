@@ -1,40 +1,45 @@
-# CortexAI
+# RelayForge
 
-React, Redux Toolkit and Tailwind power the chat UI. The Express gateway routes requests to authentication, conversation, agent and billing services. LangGraph chooses a specialist for each request. MongoDB stores users, conversations and payments. Redis handles sessions, memory and rate limits.
+RelayForge is a multi-agent workspace for chat, code previews, PDF questions, web search, image analysis, image generation and downloadable PDF and PowerPoint files. LangGraph routes each request to a specialist. MongoDB stores conversations and billing records. Redis manages sessions, recent messages, rate limits and temporary downloads. Qdrant retrieves relevant PDF passages.
 
-## Local demo
+## Run locally
 
-Use Node.js 24+ and Docker Compose. Start in the repository root.
+Use Docker Desktop with Compose and a running Ollama installation. Run these commands from the project root, skipping the copy if you already have a configured environment.
 
 ```sh
 cp .env.example .env
-npm ci
-docker compose up -d mongo redis qdrant
-npm run dev
+ollama pull llama3.2:3b
+ollama pull all-minilm
+docker compose build gateway
+docker compose up -d --no-build --wait
 ```
 
-Open [localhost:5173](http://localhost:5173), select **Local demo**, then send a prompt in Auto or Chat. Without a model key the demo echoes your message so you can exercise persistence and routing. The demo shares a single user across sessions. Keep it on localhost.
+Open [RelayForge](http://localhost:8000), select **Local demo**, then ask a question. Try Coding with “Build a calculator web app” or attach a PDF and ask about its contents. The demo shares one local account. Keep the gateway on loopback. Stop with `docker compose down`.
 
-Alternatively, after copying the environment file, run `docker compose up --build` and open [localhost:8000](http://localhost:8000). Use one startup method at a time.
+The demo uses local inference, skips credit deductions and requires no paid API key. File links expire after ten minutes. An optional local vision model can be selected through OLLAMA_VISION_MODEL. Search and image generation require hosted services. Voice dictation uses your browser's speech recognition provider when you activate the microphone.
 
-## Configure the integrations
+For development with Node.js 24+, stop the full stack, start just the dependencies with `docker compose up -d mongo redis qdrant`, then run `npm ci` and `npm run dev`. Open [the development client](http://localhost:5173).
 
-Set both demo flags to false before adding real credentials. Restart the processes after editing the root environment file. Rebuild containers for changes to Vite variables. Use the host development workflow for Firebase application credentials, or mount the credentials file into the auth container read-only and set its container path.
+## Tests
 
-| Feature | Configuration |
-|---|---|
-| Google sign-in | Enable Google in Firebase Authentication. Set all three VITE_FIREBASE variables and point GOOGLE_APPLICATION_CREDENTIALS to the Admin SDK key outside this checkout. |
-| Chat, routing, coding | GROQ_API_KEY or GOOGLE_API_KEY. Override the model names if necessary. |
-| Web search | TAVILY_API_KEY and a chat model. |
-| PDF questions | GOOGLE_API_KEY for embeddings, a chat model and Qdrant. Attach a text PDF up to 8 MiB. |
-| Image analysis | GOOGLE_API_KEY and a PNG or JPEG attachment. |
-| Generated PDF, PPTX and images | A text model, AWS_REGION, AWS_BUCKET_NAME and S3 credentials with object read/write access. Set a bucket lifecycle policy for cleanup. Image generation also uses a configurable Pollinations endpoint and optional bearer key. |
-| Test billing | RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET from a test account. Checkout rejects live keys. |
+Run `npm ci`, `npm run build` and `npm test`. With the demo stack and the two Ollama models running, use `TEST_API=1 TEST_LOCAL=1 npm test` to run integration checks against the local services. These create temporary conversations. The CI job leaves OLLAMA_MODEL empty to exercise the HTTP flow without downloading models.
 
-Prompts, uploaded text and images can reach the configured external providers. Only use content you intend to share. Keep private keys out of VITE variables. The example contains no working credentials.
+## Optional providers
 
-## Checks
+Set DEMO_MODE and VITE_DEMO_MODE to false for authenticated use. Rebuild the frontend after changing any VITE variable. Never store server secrets in a VITE variable or a tracked file.
 
-Run `npm run build` and `npm test`. With the local demo services running and no live credentials, run `TEST_API=1 npm test` to include the HTTP workflow and Redis limits. The integration test consumes one demo credit.
+- Enable Firebase Google authentication. Configure VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN and VITE_FIREBASE_PROJECT_ID. Provide FIREBASE_SERVICE_ACCOUNT_JSON privately to the auth process or use application default credentials.
+- Set ALLOW_HOSTED=true only if you intend to use external services. Configure GROQ_API_KEY or GOOGLE_API_KEY for generation, GOOGLE_API_KEY for embeddings and image analysis, TAVILY_API_KEY for search and IMAGE_ENDPOINT with an optional IMAGE_API_KEY for image generation.
+- Configure AWS_REGION and AWS_BUCKET_NAME to opt into S3 downloads. Prefer an ECS task role. Configure object expiry separately from signed URL expiry.
+- Billing accepts Razorpay test keys only. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to test checkout. A verified purchase replaces the credit balance for 30 days.
 
-The gateway listens on 8000, auth on 8001, chat on 8002, agents on 8003 and billing on 8004.
+## AWS release
+
+The [workflow](.github/workflows/deploy.yml) runs checks on main and pull requests. Publishing requires a manual run on main with **deploy** selected. It uses existing infrastructure and can incur charges. No cloud resources are provisioned by local startup.
+
+1. Prepare an ECS cluster with five Linux x86-64 services. By default the names are relayforge-auth, relayforge-chat, relayforge-agent, relayforge-billing and relayforge-gateway. Name the corresponding containers auth, chat, agent, billing and gateway. Create matching ECR repositories under relayforge/ with those five container names.
+2. In the VPC, expose only the gateway through an application load balancer on target port 8000 with health path /healthz. Use private service discovery for AUTH_URL, CHAT_URL, AGENT_URL and BILLING_URL on ports 8001–8004 respectively. The agent also needs CHAT_URL. Restrict service and database security groups to the callers that need them.
+3. Configure task secrets for MONGODB_URI and REDIS_URL, using rediss:// for a TLS-enabled Redis endpoint. Set QDRANT_URL and optional QDRANT_API_KEY for the agent. Supply the provider configuration above. Set CLIENT_URL to the exact public HTTPS origin. Keep DEMO_MODE=false and NODE_ENV=production.
+4. Set up CloudFront with a private S3 frontend origin, index.html as the root document and a second HTTPS origin for the gateway. Route /auth/*, /chat/*, /agent/* and /billing/* to the gateway. Disable API caching, allow all HTTP methods, forward cookies, query strings and the Origin header, and set an origin timeout suitable for model generation. Authorize the public domain in Firebase.
+5. In the GitHub production environment, set secret AWS_ROLE_ARN for an OIDC role restricted to this repository and environment. Grant the role access to push the five images, describe and update the ECS services, register revisions, pass the required task roles, publish frontend assets and invalidate the distribution. Set variables AWS_REGION, ECS_CLUSTER, FRONTEND_BUCKET, CLOUDFRONT_DISTRIBUTION_ID and the three public Firebase variables. SERVICE_PREFIX and ECR_PREFIX override the defaults.
+6. Run **Build and deploy** with publishing enabled only after checking provider costs. The release updates the existing task definitions with commit-tagged images, waits for each rollout, then syncs the frontend and invalidates the HTML entry point. A partial rollout may require restoring previous ECS task revisions.

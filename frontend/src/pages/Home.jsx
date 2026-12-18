@@ -39,16 +39,18 @@ export default function Home() {
       dispatch(update({ error: e.response?.data?.message || e.message }));
     }
   }
-  if (loading) return <div className="welcome">Opening CortexAI…</div>;
+  if (loading) return <div className="welcome">Opening RelayForge…</div>;
   if (!user)
     return (
       <div className="overlay">
         <section>
-          <h1>Welcome to CortexAI</h1>
+          <h1>Welcome to RelayForge</h1>
           <p>Sign in to continue using the app.</p>
-          <button className="google" onClick={() => login(false)}>
-            Continue with Google
-          </button>
+          {import.meta.env.VITE_FIREBASE_API_KEY && (
+            <button className="google" onClick={() => login(false)}>
+              Continue with Google
+            </button>
+          )}
           {import.meta.env.VITE_DEMO_MODE === "true" && (
             <button onClick={() => login(true)}>Local demo</button>
           )}

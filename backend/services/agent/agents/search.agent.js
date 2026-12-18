@@ -1,6 +1,9 @@
 import { tavily } from "@tavily/core";
+import { hosted, unavailable } from "../config/local.js";
 import { ask } from "../config/llmModels.js";
 export async function searchAgent(state) {
+  if (!hosted)
+    unavailable("Web search is disabled in local mode. No credits were spent.");
   const { results, images } = await tavily({
     apiKey: process.env.TAVILY_API_KEY,
   }).search(state.prompt, { maxResults: 5, includeImages: true });

@@ -5,7 +5,7 @@ import { generatePpt } from "../backend/services/agent/utils/generatePpt.js";
 import { PDFParse } from "pdf-parse";
 test("PDF text round trip", async () => {
   const data = await generatePdf({
-    title: "CortexAI",
+    title: "RelayForge",
     sections: [{ heading: "Routing", body: "Conditional edges" }],
   });
   const parser = new PDFParse({ data: new Uint8Array(data) });
@@ -15,10 +15,10 @@ test("PDF text round trip", async () => {
     await parser.destroy();
   }
 });
-test("presentation contains a title slide and content slide", async () => {
+test("presentation contains title, content and closing slides", async () => {
   const data = await generatePpt({
-    title: "CortexAI",
+    title: "RelayForge",
     slides: [{ heading: "Routing", bullets: ["Chat", "Coding"] }],
   });
-  assert.ok(Buffer.from(data).includes("ppt/slides/slide2.xml"));
+  assert.ok(Buffer.from(data).includes("ppt/slides/slide3.xml"));
 });

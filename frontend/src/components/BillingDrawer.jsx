@@ -36,7 +36,7 @@ export default function BillingDrawer({ close }) {
         key,
         amount: order.amount,
         currency: "INR",
-        name: "CortexAI",
+        name: "RelayForge",
         prefill: { email: user.email, name: user.name },
         handler: async (payment) => {
           try {

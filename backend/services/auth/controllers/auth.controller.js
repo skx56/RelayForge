@@ -1,10 +1,13 @@
-import { initializeApp } from "firebase-admin/app";
+import { initializeApp, cert } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { randomUUID } from "node:crypto";
 import User from "../models/user.model.js";
 import { redis } from "../../../shared/config/db.js";
 import { fail } from "../../../shared/server.js";
-initializeApp();
+const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+initializeApp(
+  serviceAccount ? { credential: cert(JSON.parse(serviceAccount)) } : undefined,
+);
 const ttl = 7 * 24 * 3600;
 export async function login(req, res) {
   let profile;
@@ -23,7 +26,7 @@ export async function login(req, res) {
   const user = await User.findOneAndUpdate(
     { uid },
     { $set: { name, email, avatar: picture } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
   const sessionId = randomUUID();
   await redis.set("session-" + sessionId, String(user._id), "EX", ttl);

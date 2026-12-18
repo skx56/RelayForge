@@ -11,6 +11,8 @@ export const COST = {
   pdfRag: 5,
 };
 export async function deductCredits(userId, agent) {
+  if (userId && process.env.DEMO_MODE === "true" && process.env.OLLAMA_MODEL)
+    return async () => {};
   const cost = COST[agent];
   const result = await User.updateOne(
     { _id: userId, credits: { $gte: cost } },

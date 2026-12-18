@@ -42,7 +42,7 @@ export default function Sidebar({ onCredits }) {
         </button>
         {!collapsed && (
           <>
-            <strong>CortexAI</strong>
+            <strong>RelayForge</strong>
             <small>{user.plan}</small>
             <button
               disabled={busy}

@@ -12,6 +12,7 @@ export async function router(state) {
   if (selectable.includes(state.agent)) return { agent: state.agent };
   if (
     process.env.DEMO_MODE === "true" &&
+    !process.env.OLLAMA_MODEL &&
     !process.env.GROQ_API_KEY &&
     !process.env.GOOGLE_API_KEY
   )

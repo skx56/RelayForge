@@ -1,5 +1,12 @@
-.git
-node_modules
-.env*
+**
+!package*.json
+!frontend
+!frontend/**
+!backend
+!backend/**
+**/.env*
 **/dist
 **/*serviceAccount*
+**/node_modules
+**/*.pem
+**/*.key
