@@ -1,91 +1,42 @@
-# Confer
+# CortexAI
 
-<p align="center">
-<img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge" />
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge" />
-  <img alt="React" src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge" />
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge" />
-  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge" />
-  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge" />
-</p>
+A multi-agent chat platform reconstructed for interview practice from [part one](https://youtu.be/HqXltXGn16E) and [part two](https://youtu.be/dhE8LXKRR_s). The [chapter guide](INTERVIEW.md) connects video timestamps to source files and practice questions.
 
-<p align="center">
-  <strong>A multi-agent conference planning platform that coordinates venue, speaker, sponsor, pricing, ticketing, operations, and GTM workflows.</strong>
-</p>
+React, Redux Toolkit and Tailwind power the chat UI. The Express gateway routes requests to authentication, conversation, agent and billing services. LangGraph chooses a specialist for each request. MongoDB stores users, conversations and payments. Redis handles sessions, memory and rate limits.
 
-Confer models conference planning as a coordinated system rather than a collection of disconnected checklists. It combines specialized planning modules, live frontend workflows, persistence, search tooling, and report generation into an end-to-end event intelligence platform.
+## Local demo
 
-## Core Capabilities
+Use Node.js 24+ and Docker Compose. Start in the repository root.
 
-- Coordinates specialized planning modules for core conference workstreams.
-- Streams planning progress through websocket-enabled backend routes.
-- Combines search, venue discovery, caching, and persistence services.
-- Provides a React dashboard for conference planning and decision review.
-
-## Technical Architecture
-
-The backend uses FastAPI with separated planning modules, service clients, websocket routing, and shared schemas. The frontend uses Vite, React, Zustand, routing, charting, and Tailwind-based UI composition.
-
-## Architecture Diagram
-
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 55, "rankSpacing": 70, "curve": "basis"}, "themeVariables": {"fontSize": "16px", "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"}}}%%
-flowchart TD
-  Planner["Conference Planner"] --> UI["React Planning Dashboard"]
-  UI --> API["FastAPI Backend"]
-  API --> Orchestrator["Planning Orchestrator"]
-  Orchestrator --> Venue["Venue Module"]
-  Orchestrator --> Speaker["Speaker Module"]
-  Orchestrator --> Sponsor["Sponsor Module"]
-  Orchestrator --> Pricing["Pricing Module"]
-  Orchestrator --> Ops["Operations Module"]
-  Orchestrator --> GTM["GTM Module"]
-  API --> Services["Supabase, ChromaDB,<br/>Search, Cache"]
-  Services --> UI
-
-  classDef inputs fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:2.5px;
-  classDef process fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2.5px;
-  classDef data fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:2.5px;
-  classDef agent fill:#FCE7F3,stroke:#DB2777,color:#831843,stroke-width:2.5px;
-  classDef output fill:#FEF9C3,stroke:#CA8A04,color:#713F12,stroke-width:2.5px;
-  class Planner inputs;
-  class UI,API,Venue,Speaker,Sponsor,Ops,GTM,Services process;
-  class Orchestrator,Pricing agent;
-  linkStyle default stroke:#475569,stroke-width:2.5px;
+```sh
+cp .env.example .env
+npm ci
+docker compose up -d mongo redis qdrant
+npm run dev
 ```
 
-## Technology Stack
+Open [localhost:5173](http://localhost:5173), select **Local demo**, then send a prompt in Auto or Chat. Without a model key the demo echoes your message so you can exercise persistence and routing. The demo shares a single user across sessions. Keep it on localhost.
 
-- FastAPI backend with Pydantic models and settings.
-- React and TypeScript frontend built with Vite.
-- Supabase and ChromaDB service integration.
-- Websocket manager for live planning updates.
-- Docker and deployment descriptors for hosting workflows.
+Alternatively, after copying the environment file, run `docker compose up --build` and open [localhost:8000](http://localhost:8000). Use one startup method at a time.
 
-## Repository Structure
+## Configure the integrations
 
-- `backend/agents` - Specialized planning modules.
-- `backend/routes/conference.py` - Conference workflow API routes.
-- `backend/services` - Cache, vector store, websocket, and persistence services.
-- `frontend/src/App.tsx` - Frontend application shell.
-- `Dockerfile` - Container build definition.
-- `backend/requirements.txt` - Backend dependencies.
+Set both demo flags to false before adding real credentials. Restart the processes after editing the root environment file. Rebuild containers for changes to Vite variables. Use the host development workflow for Firebase application credentials, or mount the credentials file into the auth container read-only and set its container path.
 
-## Getting Started
+| Feature | Configuration |
+|---|---|
+| Google sign-in | Enable Google in Firebase Authentication. Set all three VITE_FIREBASE variables and point GOOGLE_APPLICATION_CREDENTIALS to the Admin SDK key outside this checkout. |
+| Chat, routing, coding | GROQ_API_KEY or GOOGLE_API_KEY. Override the model names if necessary. |
+| Web search | TAVILY_API_KEY and a chat model. |
+| PDF questions | GOOGLE_API_KEY for embeddings, a chat model and Qdrant. Attach a text PDF up to 8 MiB. |
+| Image analysis | GOOGLE_API_KEY and a PNG or JPEG attachment. |
+| Generated PDF, PPTX and images | A text model, AWS_REGION, AWS_BUCKET_NAME and S3 credentials with object read/write access. Set a bucket lifecycle policy for cleanup. Image generation also uses a configurable Pollinations endpoint and optional bearer key. |
+| Test billing | RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET from a test account. Checkout rejects live keys. |
 
-```bash
-cd backend && python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cd ../frontend && npm install
-```
+Prompts, uploaded text and images can reach the configured external providers. Only use content you intend to share. Keep private keys out of VITE variables. The example contains no working credentials.
 
-```bash
-cd backend && uvicorn main:app --reload
-cd frontend && npm run dev
-```
+## Checks
 
-## Professional Context
+Run `npm run build` and `npm test`. With the local demo services running and no live credentials, run `TEST_API=1 npm test` to include the HTTP workflow and Redis limits. The integration test consumes one demo credit.
 
-This project demonstrates system design across planning automation, full-stack UI, real-time workflows, and deployable service architecture.
+The gateway listens on 8000, auth on 8001, chat on 8002, agents on 8003 and billing on 8004. The local configuration is for study and development. Hosted deployment is outside the two linked tutorials.

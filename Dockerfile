@@ -1,18 +1,13 @@
-FROM python:3.12
-
+FROM node:24-bookworm-slim
 WORKDIR /app
-
-# Install system dependencies needed by chromadb / onnxruntime
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install Python dependencies
-COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy backend source
-COPY backend/ .
-
-# Run the app
-CMD uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}
+COPY package*.json ./
+RUN npm ci
+COPY backend backend
+COPY frontend frontend
+ARG VITE_FIREBASE_API_KEY
+ARG VITE_FIREBASE_AUTH_DOMAIN
+ARG VITE_FIREBASE_PROJECT_ID
+ARG VITE_DEMO_MODE
+RUN npm run build
+USER node
+CMD ["node","backend/gateway"]
