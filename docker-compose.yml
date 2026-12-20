@@ -1,6 +1,6 @@
 name: relayforge
 x-service: &service
-  image: relayforge:${RELEASE:-local}
+  image: syntra-ai:${RELEASE:-local}
   restart: unless-stopped
   init: true
   environment: &environment
@@ -82,7 +82,7 @@ services:
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
   gateway:
-    image: relayforge:${RELEASE:-local}
+    image: syntra-ai:${RELEASE:-local}
     restart: unless-stopped
     init: true
     build:

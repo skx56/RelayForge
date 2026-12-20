@@ -154,7 +154,7 @@ export default function ChatInput({ prompt, setPrompt }) {
             setPrompt(e.target.value);
           }}
           placeholder={
-            agent === "image" ? "Describe the image…" : "Ask RelayForge…"
+            agent === "image" ? "Describe the image…" : "Ask Syntra AI…"
           }
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing)
@@ -198,7 +198,7 @@ export default function ChatInput({ prompt, setPrompt }) {
           </button>
         </footer>
       </form>
-      <em>RelayForge can make mistakes. Verify important info.</em>
+      <em>Syntra AI can make mistakes. Verify important info.</em>
     </>
   );
 }

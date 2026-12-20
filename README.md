@@ -1,6 +1,6 @@
-# RelayForge
+# Syntra AI
 
-RelayForge is a multi-agent workspace for chat, code previews, PDF questions, web search, image analysis, image generation and downloadable PDF and PowerPoint files. LangGraph routes each request to a specialist. MongoDB stores conversations and billing records. Redis manages sessions, recent messages, rate limits and temporary downloads. Qdrant retrieves relevant PDF passages.
+Syntra AI is a multi-agent workspace for chat, code previews, PDF questions, web search, image analysis, image generation and downloadable PDF and PowerPoint files. LangGraph routes each request to a specialist. MongoDB stores conversations and billing records. Redis manages sessions, recent messages, rate limits and temporary downloads. Qdrant retrieves relevant PDF passages.
 
 ## Run locally
 
@@ -14,7 +14,9 @@ docker compose build gateway
 docker compose up -d --no-build --wait
 ```
 
-Open [RelayForge](http://localhost:8000), select **Local demo**, then ask a question. Try Coding with “Build a calculator web app” or attach a PDF and ask about its contents. The demo shares one local account. Keep the gateway on loopback. Stop with `docker compose down`.
+Open [Syntra AI](http://localhost:8000), select **Local demo**, then ask a question. Try Coding with “Build a calculator web app” or attach a PDF and ask about its contents. The demo shares one local account. Keep the gateway on loopback. Stop with `docker compose down`.
+
+Use the sun or moon button on the sign-in screen or in the chat header to switch themes. Syntra AI starts in dark mode and remembers the selection in your browser. The existing Compose project and database names are retained to preserve local data.
 
 The demo uses local inference, skips credit deductions and requires no paid API key. File links expire after ten minutes. An optional local vision model can be selected through OLLAMA_VISION_MODEL. Search and image generation require hosted services. Voice dictation uses your browser's speech recognition provider when you activate the microphone.
 
@@ -52,7 +54,7 @@ Set DEMO_MODE and VITE_DEMO_MODE to false for authenticated use. Rebuild the fro
 
 The [workflow](.github/workflows/deploy.yml) runs checks on main and pull requests. Publishing requires a manual run on main with **deploy** selected. It uses existing infrastructure and can incur charges. No cloud resources are provisioned by local startup.
 
-1. Prepare an ECS cluster with five Linux x86-64 services. By default the names are relayforge-auth, relayforge-chat, relayforge-agent, relayforge-billing and relayforge-gateway. Name the corresponding containers auth, chat, agent, billing and gateway. Create matching ECR repositories under relayforge/ with those five container names.
+1. Prepare an ECS cluster with five Linux x86-64 services. By default the names are syntra-ai-auth, syntra-ai-chat, syntra-ai-agent, syntra-ai-billing and syntra-ai-gateway. Name the corresponding containers auth, chat, agent, billing and gateway. Create matching ECR repositories under syntra-ai/ with those five container names.
 2. In the VPC, expose only the gateway through an application load balancer on target port 8000 with health path /healthz. Use private service discovery for AUTH_URL, CHAT_URL, AGENT_URL and BILLING_URL on ports 8001–8004 respectively. The agent also needs CHAT_URL. Restrict service and database security groups to the callers that need them.
 3. Configure task secrets for MONGODB_URI and REDIS_URL, using rediss:// for a TLS-enabled Redis endpoint. Set QDRANT_URL and optional QDRANT_API_KEY for the agent. Supply the provider configuration above. Set CLIENT_URL to the exact public HTTPS origin. Keep DEMO_MODE=false and NODE_ENV=production.
 4. Set up CloudFront with a private S3 frontend origin, index.html as the root document and a second HTTPS origin for the gateway. Route /auth/*, /chat/*, /agent/* and /billing/* to the gateway. Disable API caching, allow all HTTP methods, forward cookies, query strings and the Origin header, and set an origin timeout suitable for model generation. Authorize the public domain in Firebase.

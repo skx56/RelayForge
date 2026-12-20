@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 : "${GITHUB_SHA:?}" "${AWS_REGION:?}" "${ECS_CLUSTER:?}"
-prefix=${SERVICE_PREFIX:-relayforge-}
-repository=${ECR_PREFIX:-relayforge}
+prefix=${SERVICE_PREFIX:-syntra-ai-}
+repository=${ECR_PREFIX:-syntra-ai}
 account=$(aws sts get-caller-identity --query Account --output text)
 registry="$account.dkr.ecr.$AWS_REGION.amazonaws.com"
 aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
@@ -20,7 +20,7 @@ for service in "${services[@]}"; do
       (.containerDefinitions[]|select(.name==$service).image)=$image |
       del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy,.deregisteredAt)
     ' > "$work/$service.json"
-  docker tag "relayforge-$service:local" "$image"
+  docker tag "syntra-ai-$service:local" "$image"
   docker push "$image"
 done
 for service in "${services[@]}"; do

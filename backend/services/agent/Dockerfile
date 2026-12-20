@@ -1,4 +1,4 @@
-ARG BASE=relayforge-runtime:local
+ARG BASE=syntra-ai-runtime:local
 FROM ${BASE}
 ENV NODE_ENV=production BIND_HOST=0.0.0.0 DEMO_MODE=false
 EXPOSE 8003

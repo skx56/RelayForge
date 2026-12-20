@@ -42,7 +42,10 @@ export default function Sidebar({ onCredits }) {
         </button>
         {!collapsed && (
           <>
-            <strong>RelayForge</strong>
+            <strong>
+              <img src="/syntra.svg" alt="" />
+              Syntra AI
+            </strong>
             <small>{user.plan}</small>
             <button
               disabled={busy}
@@ -54,7 +57,12 @@ export default function Sidebar({ onCredits }) {
           </>
         )}
       </header>
-      <button className="primary" disabled={busy} onClick={() => open(null)}>
+      <button
+        aria-label="New chat"
+        className="primary"
+        disabled={busy}
+        onClick={() => open(null)}
+      >
         <Plus />
         {!collapsed && "New Chat"}
       </button>
@@ -103,7 +111,7 @@ export default function Sidebar({ onCredits }) {
           </span>
         )}
         <button onClick={onCredits} title="Credits">
-          <Coins color="#e2b55d" />
+          <Coins color="var(--gold)" />
           {!collapsed && user.credits}
         </button>
         <button

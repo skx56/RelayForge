@@ -4,7 +4,9 @@ import js from "react-syntax-highlighter/dist/esm/languages/prism/javascript";
 import css from "react-syntax-highlighter/dist/esm/languages/prism/css";
 import markup from "react-syntax-highlighter/dist/esm/languages/prism/markup";
 import python from "react-syntax-highlighter/dist/esm/languages/prism/python";
-import theme from "react-syntax-highlighter/dist/esm/styles/prism/one-dark";
+import { useTheme } from "./Theme";
+import lightTheme from "react-syntax-highlighter/dist/esm/styles/prism/one-light";
+import darkTheme from "react-syntax-highlighter/dist/esm/styles/prism/one-dark";
 import { Copy, Check } from "lucide-react";
 for (const [name, syntax] of Object.entries({
   javascript: js,
@@ -15,6 +17,7 @@ for (const [name, syntax] of Object.entries({
 }))
   SyntaxHighlighter.registerLanguage(name, syntax);
 export default function CodeBlock({ language, children }) {
+  const { light } = useTheme();
   const [copied, set] = useState(false);
   return (
     <section className="code">
@@ -32,10 +35,10 @@ export default function CodeBlock({ language, children }) {
         </button>
       </header>
       <SyntaxHighlighter
-        style={theme}
+        style={light ? lightTheme : darkTheme}
         showLineNumbers
         language={language}
-        customStyle={{ margin: 0, background: "#16171b", fontSize: 13 }}
+        customStyle={{ margin: 0, background: "var(--surface)", fontSize: 13 }}
       >
         {children}
       </SyntaxHighlighter>

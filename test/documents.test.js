@@ -5,7 +5,7 @@ import { generatePpt } from "../backend/services/agent/utils/generatePpt.js";
 import { PDFParse } from "pdf-parse";
 test("PDF text round trip", async () => {
   const data = await generatePdf({
-    title: "RelayForge",
+    title: "Syntra AI",
     sections: [{ heading: "Routing", body: "Conditional edges" }],
   });
   const parser = new PDFParse({ data: new Uint8Array(data) });
@@ -17,7 +17,7 @@ test("PDF text round trip", async () => {
 });
 test("presentation contains title, content and closing slides", async () => {
   const data = await generatePpt({
-    title: "RelayForge",
+    title: "Syntra AI",
     slides: [{ heading: "Routing", bullets: ["Chat", "Coding"] }],
   });
   assert.ok(Buffer.from(data).includes("ppt/slides/slide3.xml"));

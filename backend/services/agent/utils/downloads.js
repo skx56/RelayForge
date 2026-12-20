@@ -37,7 +37,7 @@ export async function download(req, res) {
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition":
-        'attachment; filename="RelayForge.' + extension + '"',
+        'attachment; filename="Syntra AI.' + extension + '"',
     })
     .type(type)
     .send(Buffer.from(data, "base64"));

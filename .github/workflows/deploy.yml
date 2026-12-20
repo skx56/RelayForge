@@ -39,7 +39,7 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     environment: production
-    concurrency: relayforge-backend
+    concurrency: syntra-ai-backend
     permissions:
       contents: read
       id-token: write
@@ -62,7 +62,7 @@ jobs:
     needs: deploy-backend
     runs-on: ubuntu-latest
     environment: production
-    concurrency: relayforge-frontend
+    concurrency: syntra-ai-frontend
     permissions:
       contents: read
       id-token: write

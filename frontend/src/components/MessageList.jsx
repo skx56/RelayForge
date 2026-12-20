@@ -1,3 +1,4 @@
+import { Code2, Layers, ChartColumn } from "lucide-react";
 import LoadingAnimation from "./LoadingAnimation";
 import { selectChat } from "../redux/store";
 import React, { useEffect, useRef } from "react";
@@ -12,20 +13,32 @@ export default function MessageList({ suggest }) {
   if (!messages.length && !busy)
     return (
       <div className="welcome">
-        <h1>RelayForge</h1>
-        <h2>How can I help you?</h2>
-        <p>
-          Ask me anything — code, ideas,
-          <br /> explanations, or just a quick question.
-        </p>
-        <div className="row">
-          {["Write a Netflix clone", "Explain Redis", "Build a dashboard"].map(
-            (q) => (
-              <button key={q} onClick={() => suggest(q)}>
-                {q}
-              </button>
-            ),
-          )}
+        <img className="symbol" src="/syntra.svg" alt="Syntra AI" />
+        <h1>How can I help you today?</h1>
+        <p>Choose an agent or let Syntra AI pick one for you.</p>
+        <div className="suggestions">
+          {[
+            [
+              Code2,
+              "Build a dashboard",
+              "Build a responsive analytics dashboard with sample data.",
+            ],
+            [
+              Layers,
+              "Explain Redis",
+              "Explain Redis with examples of caching and rate limiting.",
+            ],
+            [
+              ChartColumn,
+              "Plan a presentation",
+              "Outline a five-slide presentation on how AI agents work.",
+            ],
+          ].map(([Icon, label, prompt]) => (
+            <button key={label} onClick={() => suggest(prompt)}>
+              <Icon />
+              {label}
+            </button>
+          ))}
         </div>
       </div>
     );

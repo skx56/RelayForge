@@ -14,7 +14,7 @@ export async function chatAgent(state) {
     };
   return {
     content: await ask(
-      "You are RelayForge. Answer in clear Markdown. Use fenced code with language names and tables when helpful.",
+      "You are Syntra AI. Answer in clear Markdown. Use fenced code with language names and tables when helpful.",
       state,
     ),
   };

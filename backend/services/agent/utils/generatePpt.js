@@ -27,7 +27,7 @@ export async function generatePpt({ title, slides }) {
   });
 
   function footer(slide, page, color = "64748B") {
-    slide.addText("RelayForge", {
+    slide.addText("Syntra AI", {
       x: 0.6,
       y: 6.9,
       w: 3,
