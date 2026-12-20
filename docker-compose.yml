@@ -96,6 +96,11 @@ services:
     environment:
       BIND_HOST: 0.0.0.0
       CLIENT_URL: http://localhost:8000
+      REDIS_URL: redis://redis:6379
+      GATEWAY_WINDOW_SECONDS: ${GATEWAY_WINDOW_SECONDS:-60}
+      GATEWAY_AUTH_LIMIT: ${GATEWAY_AUTH_LIMIT:-60}
+      GATEWAY_AGENT_LIMIT: ${GATEWAY_AGENT_LIMIT:-20}
+      GATEWAY_TRUSTED_PROXIES: ${GATEWAY_TRUSTED_PROXIES:-}
       AUTH_URL: http://auth:8001
       CHAT_URL: http://chat:8002
       AGENT_URL: http://agent:8003

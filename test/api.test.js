@@ -13,6 +13,10 @@ test(
         headers: { cookie, "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      if (path.startsWith("/auth/") || path === "/agent/chat") {
+        assert.ok(Number(response.headers.get("x-ratelimit-limit")) > 0);
+        assert.match(response.headers.get("x-ratelimit-remaining"), /^\d+$/);
+      }
       const data = await response.text();
       assert.equal(response.status, status, path + " " + data.slice(0, 130));
       if (response.headers.has("set-cookie"))

@@ -20,6 +20,21 @@ The demo uses local inference, skips credit deductions and requires no paid API 
 
 For development with Node.js 24+, stop the full stack, start just the dependencies with `docker compose up -d mongo redis qdrant`, then run `npm ci` and `npm run dev`. Open [the development client](http://localhost:5173).
 
+## Gateway rate limits
+
+Every gateway replica must use the same REDIS_URL as the auth service. Each accepted request occupies one slot for GATEWAY_WINDOW_SECONDS (default 60). A Redis script removes expired entries, checks capacity and records the request atomically before proxying.
+
+| Routes | Shared allowance | Setting |
+| --- | --- | --- |
+| /auth/* including login, logout and session checks | 60 per client IP | GATEWAY_AUTH_LIMIT |
+| /agent/* including POST /agent/chat | 20 per authenticated user across devices and agent types | GATEWAY_AGENT_LIMIT |
+
+The gateway resolves the session cookie through Redis. Missing or expired sessions return 401. Read-only downloads and health probes bypass the agent counter. Specialist limits still apply inside the agent service. A request admitted at the gateway counts even if the downstream service rejects it.
+
+Responses include X-RateLimit-Limit and X-RateLimit-Remaining. Gateway throttling returns 429 and Retry-After in seconds. An unavailable Redis limiter returns 503.
+
+By default the gateway uses the socket peer address. Behind a reverse proxy, set GATEWAY_TRUSTED_PROXIES to a comma-separated list of trusted proxy addresses or CIDRs. For an ALB behind CloudFront, include the actual proxy hops, restrict direct access to the gateway, and forward X-Forwarded-For. Otherwise clients can share a proxy's allowance. Keep the list empty on direct connections.
+
 ## Tests
 
 Run `npm ci`, `npm run build` and `npm test`. With the demo stack and the two Ollama models running, use `TEST_API=1 TEST_LOCAL=1 npm test` to run integration checks against the local services. These create temporary conversations. The CI job leaves OLLAMA_MODEL empty to exercise the HTTP flow without downloading models.
